@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --teknas-black: #050505;
+    --teknas-black-2: #0B0B0B;
+    --teknas-red: #E50916;
+    --teknas-crimson: #650008;
+    --teknas-white: #FFFFFF;
+    --teknas-light: #F1F1F1;
+    --teknas-grey: #A6A6A6;
+  }
+
+  html {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #050505;
+    overflow-x: hidden;
+  }
+}
+
+.font-heading {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.font-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Cinematic reflective floor and red glow helpers */
+.teknas-floor-reflection {
+  background: radial-gradient(
+    ellipse 55% 24% at 50% 50%,
+    rgba(229, 9, 22, 0.28) 0%,
+    rgba(101, 0, 8, 0.16) 40%,
+    rgba(5, 5, 5, 0) 75%
+  );
+}
+
+.teknas-red-halo {
+  background: radial-gradient(
+    circle at center,
+    rgba(229, 9, 22, 0.34) 0%,
+    rgba(101, 0, 8, 0.18) 42%,
+    rgba(5, 5, 5, 0) 72%
+  );
+}
+
+/* Subtle film grain overlay */
+.teknas-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Textured studio paper background (25% texture opacity) */
+.teknas-paper-bg {
+  background-color: #f5f4f1;
+  background-image:
+    linear-gradient(rgba(245, 244, 241, 0.75), rgba(245, 244, 241, 0.75)),
+    url('/assets/teknas-paper-bg.webp');
+  background-repeat: repeat;
+  background-size: 575px auto;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E50916;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
