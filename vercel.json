@@ -1,0 +1,23 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "(www\\.)?ecoturp\\.com" }],
+      "destination": "/products",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "has": [{ "type": "host", "value": "(www\\.)?ecoturp\\.com" }],
+      "destination": "https://www.teknaspaints.com/about",
+      "permanent": false
+    },
+    {
+      "source": "/products/:path*",
+      "has": [{ "type": "host", "value": "(www\\.)?teknaspaints\\.com" }],
+      "destination": "https://ecoturp.com/products/:path*",
+      "permanent": false
+    }
+  ],
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
+}
