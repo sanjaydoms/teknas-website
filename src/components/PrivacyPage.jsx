@@ -17,7 +17,7 @@ const SECTIONS = [
   {
     title: 'Where it is kept',
     body: [
-      'Enquiries are saved in the private customer database of TEKNAS PAINTS, which is hosted by Supabase in India. Only people we have given access to can open it. We keep an enquiry for as long as we need it to deal with your request and to meet any legal record-keeping duties.',
+      'Enquiries are saved in the private customer database of TEKNAS PAINTS, which is hosted by Supabase in South Korea. Only people we have given access to can open it. We keep an enquiry for as long as we need it to deal with your request and to meet any legal record-keeping duties.',
     ],
   },
   {
