@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ArrowUpRight, ShoppingBag } from 'lucide-react';
 import TeknasLogo from './TeknasLogo';
 import { NAV_LINKS, PRODUCT_SIZES } from '../data/teknasData';
+import { navLinkProps } from '../navLink';
+import { useOverlay } from '../useOverlay';
 
 export default function Navbar({
   onOpenEnquiry,
@@ -16,6 +18,8 @@ export default function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const menuRef = useOverlay(menuOpen, () => setMenuOpen(false));
+  const searchRef = useOverlay(searchOpen, () => setSearchOpen(false));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -72,13 +76,8 @@ export default function Navbar({
         <div className="max-w-7xl mx-auto px-5 sm:px-10 flex items-center justify-between gap-4">
           {/* LEFT: OFFICIAL TEKNAS LOGO */}
           <a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToTarget('#hero');
-            }}
+            {...navLinkProps('#hero', scrollToTarget)}
             aria-label="TEKNAS Home"
-            className="focus:outline-none"
           >
             <TeknasLogo light={true} showTagline={false} />
           </a>
@@ -136,10 +135,15 @@ export default function Navbar({
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] bg-[#050505]/98 backdrop-blur-lg flex flex-col justify-between p-6 sm:p-12"
+            className="fixed inset-0 z-[70] bg-[#050505]/98 backdrop-blur-lg flex flex-col justify-between gap-6 overflow-y-auto p-6 sm:p-12 outline-none"
           >
             <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
               <TeknasLogo light={false} />
@@ -148,6 +152,7 @@ export default function Navbar({
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
+                    setSearchQuery('');
                     setSearchOpen(true);
                   }}
                   aria-label="Search"
@@ -173,14 +178,10 @@ export default function Navbar({
               {NAV_LINKS.map((link, idx) => (
                 <motion.a
                   key={link.href}
-                  href={link.href}
+                  {...navLinkProps(link.href, scrollToTarget)}
                   initial={{ opacity: 0, x: -24 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToTarget(link.href);
-                  }}
                   className="font-display text-3xl sm:text-5xl uppercase tracking-tight text-white hover:text-[#E50916] transition-colors flex items-center justify-between border-b border-white/10 pb-3"
                 >
                   <span>{link.label}</span>
@@ -219,38 +220,50 @@ export default function Navbar({
             className="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md flex items-start justify-center pt-24 px-4"
           >
             <motion.div
+              ref={searchRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search"
               initial={{ opacity: 0, y: -20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -15, scale: 0.97 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl bg-[#0B0B0B] border border-white/15 rounded-lg overflow-hidden shadow-2xl"
+              className="w-full max-w-xl bg-[#0B0B0B] border border-white/15 rounded-lg overflow-hidden shadow-2xl outline-none"
             >
               <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
                 <Search className="w-4 h-4 text-[#E50916]" />
                 <input
                   type="text"
                   autoFocus
+                  aria-label="Search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search packaging (200ML, 500ML, 1L, 5L) or sections..."
-                  className="w-full bg-transparent text-sm text-white placeholder-[#A6A6A6] focus:outline-none"
+                  className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[#A6A6A6] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
                   className="text-[#A6A6A6] hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-white/5">
+                {quickSearchItems.length === 0 && (
+                  <p className="px-5 py-6 text-sm text-[#A6A6A6]">No matches found.</p>
+                )}
                 {quickSearchItems.map((item, i) => (
                   <button
                     key={`${item.label}-${i}`}
                     type="button"
                     onClick={() => {
                       if (item.productId && onSelectProduct) {
+                        setSearchOpen(false);
                         onSelectProduct(item.productId);
+                        return;
                       }
                       scrollToTarget(item.href);
                     }}

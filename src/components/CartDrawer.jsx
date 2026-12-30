@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import { BULK_MIN_QTY } from '../data/teknasData';
+import { useOverlay } from '../useOverlay';
 
 export default function CartDrawer({
   isOpen,
@@ -8,8 +10,9 @@ export default function CartDrawer({
   items,
   onUpdateQty,
   onRemoveItem,
-  onCheckout,
+  onEnquire,
 }) {
+  const panelRef = useOverlay(isOpen, onClose);
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -23,12 +26,17 @@ export default function CartDrawer({
           className="fixed inset-0 z-[85] bg-black/75 backdrop-blur-sm flex justify-end"
         >
           <motion.aside
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cart"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 340, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white text-[#050505] h-full flex flex-col justify-between shadow-2xl"
+            className="w-full max-w-md bg-white text-[#050505] h-full flex flex-col justify-between shadow-2xl outline-none"
           >
             {/* Header */}
             <div className="p-6 border-b border-black/10 flex items-center justify-between">
@@ -63,7 +71,7 @@ export default function CartDrawer({
               ) : (
                 items.map((item) => (
                   <div
-                    key={`${item.id}-${item.orderType}`}
+                    key={item.id}
                     className="p-4 bg-[#F7F6F3] border border-black/10 rounded-lg flex items-center gap-4"
                   >
                     <img
@@ -73,7 +81,7 @@ export default function CartDrawer({
                     />
                     <div className="flex-1 min-w-0">
                       <span className="font-heading text-[10px] font-bold uppercase tracking-wider text-[#E50916]">
-                        {item.orderType === 'bulk' ? 'Bulk Order' : 'Standard Pack'}
+                        {item.quantity >= BULK_MIN_QTY ? 'Bulk Order' : 'Standard Pack'}
                       </span>
                       <h3 className="font-heading text-sm font-bold text-[#050505] truncate">
                         {item.name}
@@ -82,7 +90,7 @@ export default function CartDrawer({
                         <div className="inline-flex items-center border border-black/20 bg-white rounded-md">
                           <button
                             type="button"
-                            onClick={() => onUpdateQty(item.id, item.orderType, item.quantity - 1)}
+                            onClick={() => onUpdateQty(item.id, item.quantity - 1)}
                             aria-label="Decrease quantity"
                             className="p-1.5 hover:text-[#E50916] cursor-pointer"
                           >
@@ -93,7 +101,7 @@ export default function CartDrawer({
                           </span>
                           <button
                             type="button"
-                            onClick={() => onUpdateQty(item.id, item.orderType, item.quantity + 1)}
+                            onClick={() => onUpdateQty(item.id, item.quantity + 1)}
                             aria-label="Increase quantity"
                             className="p-1.5 hover:text-[#E50916] cursor-pointer"
                           >
@@ -103,7 +111,7 @@ export default function CartDrawer({
 
                         <button
                           type="button"
-                          onClick={() => onRemoveItem(item.id, item.orderType)}
+                          onClick={() => onRemoveItem(item.id)}
                           aria-label="Remove item"
                           className="p-1.5 text-black/40 hover:text-[#E50916] cursor-pointer ml-auto"
                         >
@@ -129,7 +137,7 @@ export default function CartDrawer({
                 </div>
                 <button
                   type="button"
-                  onClick={onCheckout}
+                  onClick={onEnquire}
                   className="w-full py-4 bg-[#E50916] hover:bg-[#050505] text-white font-heading text-xs font-bold uppercase tracking-[0.18em] rounded-full flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   Proceed to Order Enquiry

@@ -40,6 +40,18 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+/* Page behind an open menu or dialog stays still */
+html.overlay-open {
+  overflow: hidden;
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #E50916;
+  outline-offset: 3px;
+}
+
 /* Cinematic reflective floor and red glow helpers */
 .teknas-floor-reflection {
   background: radial-gradient(

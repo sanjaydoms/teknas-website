@@ -7,6 +7,13 @@ export const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
+// Shown in the footer. Anything left empty is hidden.
+export const CONTACT = {
+  phone: '',
+  email: '',
+  address: '',
+};
+
 export const HERO_FEATURES = [
   {
     num: '01',
@@ -161,6 +168,9 @@ export const WHY_TEKNAS_FEATURES = [
     icon: 'Wrench',
   },
 ];
+
+// Quantities from here up are labelled as bulk.
+export const BULK_MIN_QTY = 6;
 
 export const PRODUCT_SIZES = [
   {

@@ -21,19 +21,24 @@ import BrushDivider from './components/BrushDivider';
 import EnquiryModal from './components/EnquiryModal';
 import CartDrawer from './components/CartDrawer';
 import AboutPage from './components/AboutPage';
+import PrivacyPage from './components/PrivacyPage';
 import ProductsPage from './components/ProductsPage';
 import ProductDetailPage from './components/ProductDetailPage';
-import CheckoutPage from './components/CheckoutPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const DEFAULT_TITLE = document.title;
+const PAGE_TITLES = {
+  about: 'About | TEKNAS PAINTS',
+  privacy: 'Privacy Policy | TEKNAS PAINTS',
+  products: 'Turpentine Oil Sizes: 200ML, 500ML, 1L, 5L | TEKNAS PAINTS',
+};
 
 // Maps the address bar to a page, e.g. /products/500ml -> the 500ML product page.
 function parsePath(pathname) {
   const [section, id] = pathname.toLowerCase().split('/').filter(Boolean);
   if (section === 'about') return { page: 'about' };
-  if (section === 'checkout') return { page: 'checkout' };
+  if (section === 'privacy') return { page: 'privacy' };
   if (section === 'products') {
     const product = PRODUCT_SIZES.find((p) => p.id === id);
     return product ? { page: 'product-detail', product } : { page: 'products' };
@@ -42,7 +47,7 @@ function parsePath(pathname) {
 }
 
 // Saved so the cart survives the full page load when moving between the two domains.
-const CART_KEY = 'teknas-cart';
+const CART_KEY = 'teknas-cart-v2';
 function loadCart() {
   try {
     return JSON.parse(localStorage.getItem(CART_KEY)) ?? [];
@@ -51,24 +56,17 @@ function loadCart() {
   }
 }
 
-// A freshly loaded /checkout with an empty cart has nothing to check out.
-function getInitialPath() {
-  if (parsePath(window.location.pathname).page === 'checkout' && loadCart().length === 0) {
-    window.history.replaceState(null, '', '/products');
-  }
-  return window.location.pathname;
-}
-
 export default function App() {
   const journeyWrapperRef = useRef(null);
-  const [path, setPath] = useState(getInitialPath);
+  const lenisRef = useRef(null);
+  const [path, setPath] = useState(window.location.pathname);
   const { page: currentPage, product: currentProduct } = parsePath(path);
   const [selectedSize, setSelectedSize] = useState(currentProduct?.id ?? '500ml');
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquirySize, setEnquirySize] = useState('500ml');
   const [cartItems, setCartItems] = useState(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
-  const [buyNowItems, setBuyNowItems] = useState([]);
+  const [enquiryItems, setEnquiryItems] = useState([]);
 
   useEffect(() => {
     const onPopState = () => setPath(window.location.pathname);
@@ -77,9 +75,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = currentProduct ? `${currentProduct.name} | TEKNAS PAINTS` : DEFAULT_TITLE;
+    document.title = currentProduct
+      ? `${currentProduct.name} | TEKNAS PAINTS`
+      : PAGE_TITLES[currentPage] ?? DEFAULT_TITLE;
     if (currentProduct) setSelectedSize(currentProduct.id);
-  }, [currentProduct]);
+  }, [currentPage, currentProduct]);
 
   useEffect(() => {
     try {
@@ -93,10 +93,16 @@ export default function App() {
   useEffect(() => {
     const { hash } = window.location;
     if (!hash) return;
-    const timer = setTimeout(() => {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
-    }, 120);
-    return () => clearTimeout(timer);
+    // Wait for the fonts: the page changes height when they arrive.
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      setTimeout(() => {
+        if (!cancelled) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+      }, 120);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const goTo = (nextPath, hash = '') => {
@@ -118,8 +124,10 @@ export default function App() {
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      prevent: () => document.documentElement.classList.contains('overlay-open'),
     });
 
+    lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
 
     const tick = (time) => {
@@ -132,12 +140,28 @@ export default function App() {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [currentPage]);
 
-  const handleOpenEnquiry = (size = selectedSize) => {
+  const handleOpenEnquiry = (size = selectedSize, items = []) => {
     setEnquirySize(size);
+    setEnquiryItems(items);
     setEnquiryOpen(true);
+  };
+
+  // While Lenis runs (home page), it must do the scrolling: a native smooth scroll
+  // is cancelled if Lenis is still easing out the visitor's last wheel movement.
+  const scrollToSection = (href) => {
+    const el = document.querySelector(href);
+    if (!el) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(el, { force: true });
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleBackToTop = () => {
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { force: true });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNavigate = (href) => {
@@ -146,55 +170,55 @@ export default function App() {
       return;
     }
 
+    if (href === '#privacy') {
+      goTo('/privacy');
+      return;
+    }
+
     if (href === '#collection') {
       goTo('/products');
       return;
     }
 
-    if (currentPage !== 'home') {
+    // The contact section is the footer, which is on every page.
+    if (currentPage !== 'home' && href !== '#contact') {
       goTo('/', href === '#hero' ? '' : href);
-      setTimeout(() => {
-        const el = document.querySelector(href);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
+      setTimeout(() => scrollToSection(href), 120);
       return;
     }
 
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(href);
   };
 
   const handleOpenProductDetail = (sizeId) => {
     goTo(`/products/${sizeId}`);
   };
 
-  const handleAddToCart = (product, quantity, orderType) => {
+  const handleAddToCart = (product, quantity) => {
     setCartItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id && i.orderType === orderType);
+      const existing = prev.find((i) => i.id === product.id);
       if (existing) {
         return prev.map((i) =>
-          i.id === product.id && i.orderType === orderType
-            ? { ...i, quantity: i.quantity + quantity }
-            : i
+          i.id === product.id ? { ...i, quantity: i.quantity + quantity } : i
         );
       }
-      return [...prev, { ...product, quantity, orderType }];
+      return [...prev, { ...product, quantity }];
     });
     setCartOpen(true);
   };
 
-  const handleUpdateCartQty = (id, orderType, newQty) => {
+  const handleUpdateCartQty = (id, newQty) => {
     if (newQty <= 0) {
-      handleRemoveCartItem(id, orderType);
+      handleRemoveCartItem(id);
       return;
     }
     setCartItems((prev) =>
-      prev.map((i) => (i.id === id && i.orderType === orderType ? { ...i, quantity: newQty } : i))
+      prev.map((i) => (i.id === id ? { ...i, quantity: newQty } : i))
     );
   };
 
-  const handleRemoveCartItem = (id, orderType) => {
-    setCartItems((prev) => prev.filter((i) => !(i.id === id && i.orderType === orderType)));
+  const handleRemoveCartItem = (id) => {
+    setCartItems((prev) => prev.filter((i) => i.id !== id));
   };
 
   const totalCartUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -217,6 +241,10 @@ export default function App() {
             onNavigateHome={() => goTo('/products')}
           />
         </main>
+      ) : currentPage === 'privacy' ? (
+        <main>
+          <PrivacyPage />
+        </main>
       ) : currentPage === 'products' ? (
         <main>
           <ProductsPage
@@ -231,26 +259,7 @@ export default function App() {
             onSelectSize={handleOpenProductDetail}
             onBackToProducts={() => goTo('/products')}
             onAddToCart={handleAddToCart}
-            onBuyNow={(sizeId, qty, orderType) => {
-              const prod = PRODUCT_SIZES.find((p) => p.id === sizeId) || PRODUCT_SIZES[1];
-              setBuyNowItems([{ ...prod, quantity: qty || 1, orderType: orderType || 'single' }]);
-              goTo('/checkout');
-            }}
-          />
-        </main>
-      ) : currentPage === 'checkout' ? (
-        <main>
-          <CheckoutPage
-            items={buyNowItems.length > 0 ? buyNowItems : cartItems}
-            fallbackSize={selectedSize}
-            onBack={() => goTo(`/products/${selectedSize}`)}
-            onClearCart={() => {
-              if (buyNowItems.length > 0) {
-                setBuyNowItems([]);
-              } else {
-                setCartItems([]);
-              }
-            }}
+            onEnquire={(quantity) => handleOpenEnquiry(currentProduct.id, [{ ...currentProduct, quantity }])}
           />
         </main>
       ) : (
@@ -277,12 +286,21 @@ export default function App() {
         </main>
       )}
 
-      <Footer onOpenEnquiry={handleOpenEnquiry} onNavigate={handleNavigate} />
+      <Footer
+        onOpenEnquiry={handleOpenEnquiry}
+        onNavigate={handleNavigate}
+        onBackToTop={handleBackToTop}
+      />
 
       <EnquiryModal
         isOpen={enquiryOpen}
         onClose={() => setEnquiryOpen(false)}
         initialSize={enquirySize}
+        items={enquiryItems}
+        onSent={() => {
+          // Same array only when the enquiry was opened from the cart.
+          if (enquiryItems === cartItems) setCartItems([]);
+        }}
       />
 
       <CartDrawer
@@ -291,10 +309,9 @@ export default function App() {
         items={cartItems}
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}
-        onCheckout={() => {
+        onEnquire={() => {
           setCartOpen(false);
-          setBuyNowItems([]);
-          goTo('/checkout');
+          handleOpenEnquiry(selectedSize, cartItems);
         }}
       />
     </div>

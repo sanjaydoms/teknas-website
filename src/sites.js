@@ -1,4 +1,4 @@
-// One build serves two domains: products and checkout live on ecoturp.com,
+// One build serves two domains: product pages live on ecoturp.com,
 // everything else on teknaspaints.com. Matching redirects are in vercel.json.
 const MAIN_SITE = 'teknaspaints.com';
 const PRODUCT_SITE = 'ecoturp.com';
@@ -8,6 +8,6 @@ const PRODUCT_SITE = 'ecoturp.com';
 export function otherSiteFor(path, hostname = window.location.hostname) {
   const host = hostname.replace(/^www\./, '');
   if (host !== MAIN_SITE && host !== PRODUCT_SITE) return '';
-  const target = /^\/(products|checkout)(\/|$)/.test(path) ? PRODUCT_SITE : MAIN_SITE;
+  const target = /^\/products(\/|$)/.test(path) ? PRODUCT_SITE : MAIN_SITE;
   return target === host ? '' : `https://${target}`;
 }

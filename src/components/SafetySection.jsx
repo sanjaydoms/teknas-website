@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Wind, Flame, EyeOff, HardHat, Lock, AlertTriangle, FileText, X } from 'lucide-react';
 import { SAFETY_GUIDELINES } from '../data/teknasData';
+import { useOverlay } from '../useOverlay';
 
 const ICON_MAP = {
   Wind,
@@ -14,6 +15,7 @@ const ICON_MAP = {
 
 export default function SafetySection() {
   const [infoOpen, setInfoOpen] = useState(false);
+  const panelRef = useOverlay(infoOpen, () => setInfoOpen(false));
 
   return (
     <section
@@ -39,7 +41,7 @@ export default function SafetySection() {
             className="self-start md:self-auto inline-flex items-center gap-2.5 px-5 py-3 border border-white/20 hover:border-[#E50916] text-xs font-heading uppercase tracking-[0.18em] text-white rounded-sm transition-colors cursor-pointer"
           >
             <FileText className="w-4 h-4 text-[#E50916]" />
-            Verified Product Safety Information
+            Product Safety Information
           </button>
         </div>
 
@@ -63,7 +65,7 @@ export default function SafetySection() {
         </div>
       </div>
 
-      {/* Verified Product Safety Information Drawer/Modal */}
+      {/* Product Safety Information Drawer/Modal */}
       <AnimatePresence>
         {infoOpen && (
           <motion.div
@@ -74,11 +76,16 @@ export default function SafetySection() {
             className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
           >
             <motion.div
+              ref={panelRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Safety and handling summary"
               initial={{ opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-[#0B0B0B] border border-white/15 rounded-sm p-6 sm:p-8 relative"
+              className="w-full max-w-lg bg-[#0B0B0B] border border-white/15 rounded-sm p-6 sm:p-8 relative outline-none"
             >
               <button
                 type="button"

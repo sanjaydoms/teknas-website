@@ -42,11 +42,8 @@ export default function ProductJourneyLayer({ wrapperRef }) {
       const isDesktop = window.innerWidth >= 1024;
       const slotImg = document.querySelector('#slot-500ml-img');
       if (!isDesktop) {
+        // The tablet/mobile timelines below show the bottle and fade it out on scroll.
         if (slotImg) slotImg.style.opacity = '1';
-        if (window.scrollY > 520 && bottleContainerRef.current) {
-          bottleContainerRef.current.style.visibility = 'hidden';
-          bottleContainerRef.current.style.opacity = '0';
-        }
         return;
       }
 
@@ -64,6 +61,10 @@ export default function ProductJourneyLayer({ wrapperRef }) {
     syncBottleState();
 
     const ctx = gsap.context(() => {
+      // Centre with percentages: a CSS translate gets baked into pixels by GSAP, which
+      // put the bottle half its height too low whenever its image had not loaded yet.
+      gsap.set(bottleContainerRef.current, { xPercent: -50, yPercent: -50 });
+
       gsap.fromTo(
         bottleFloatRef.current,
         { opacity: 0 },
@@ -166,6 +167,7 @@ export default function ProductJourneyLayer({ wrapperRef }) {
           y: -10,
           x: 10,
           rotation: 14,
+          autoAlpha: 1,
         });
 
         const tabletTl = gsap.timeline({
@@ -178,12 +180,6 @@ export default function ProductJourneyLayer({ wrapperRef }) {
             },
             scrub: 0.8,
             invalidateOnRefresh: true,
-            onLeave: () => {
-              if (bottleContainerRef.current) bottleContainerRef.current.style.visibility = 'hidden';
-            },
-            onEnterBack: () => {
-              if (bottleContainerRef.current) bottleContainerRef.current.style.visibility = 'visible';
-            },
           },
         });
 
@@ -192,7 +188,7 @@ export default function ProductJourneyLayer({ wrapperRef }) {
           y: '18vh',
           scale: 0.45,
           rotation: 0,
-          opacity: 0,
+          autoAlpha: 0,
         });
 
         syncBottleState();
@@ -203,11 +199,19 @@ export default function ProductJourneyLayer({ wrapperRef }) {
         const slotImg = document.querySelector('#slot-500ml-img');
         if (slotImg) slotImg.style.opacity = '1';
 
+        // Fit the bottle between the headline and the text below it on any phone height.
+        const headline = document.querySelector('#hero h1').getBoundingClientRect();
+        const story = document.querySelector('#hero h2').parentElement.getBoundingClientRect();
+        const top = headline.bottom + window.scrollY - 24; // slight overlap with the headline
+        const bottom = story.top + window.scrollY - 36; // it still has 24px to slide up
+        const startY = (top + bottom) / 2 - window.innerHeight / 2;
+
         gsap.set(bottleContainerRef.current, {
-          scale: 0.78,
-          y: 35,
+          scale: Math.min(0.9, (bottom - top) / bottleContainerRef.current.offsetHeight),
+          y: startY,
           x: 0,
           rotation: 10,
+          autoAlpha: 1,
         });
 
         const mobileTl = gsap.timeline({
@@ -217,20 +221,14 @@ export default function ProductJourneyLayer({ wrapperRef }) {
             end: '+=550',
             scrub: 0.7,
             invalidateOnRefresh: true,
-            onLeave: () => {
-              if (bottleContainerRef.current) bottleContainerRef.current.style.visibility = 'hidden';
-            },
-            onEnterBack: () => {
-              if (bottleContainerRef.current) bottleContainerRef.current.style.visibility = 'visible';
-            },
           },
         });
 
         mobileTl.to(bottleContainerRef.current, {
-          y: 80,
+          y: startY + 45,
           scale: 0.5,
           rotation: 0,
-          opacity: 0,
+          autoAlpha: 0,
         });
 
         syncBottleState();
@@ -281,13 +279,15 @@ export default function ProductJourneyLayer({ wrapperRef }) {
       <div
         ref={bottleContainerRef}
         style={{ visibility: 'hidden', opacity: 0 }}
-        className="pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 will-change-transform"
+        className="pointer-events-none fixed top-1/2 left-1/2 z-30 will-change-transform"
         aria-hidden="true"
       >
         <div ref={bottleFloatRef} className="relative flex items-center justify-center">
           <img
             src="/assets/teknas-500ml.webp"
             alt="TEKNAS Turpentine Oil 500ML Bottle"
+            width={887}
+            height={1774}
             className="w-40 sm:w-48 md:w-56 lg:w-64 h-auto object-contain drop-shadow-[20px_30px_35px_rgba(0,0,0,0.38)] select-none"
           />
         </div>

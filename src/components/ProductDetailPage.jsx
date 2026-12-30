@@ -8,7 +8,6 @@ import {
   ShieldAlert,
   ArrowRight,
   ShoppingCart,
-  Zap,
   Plus,
   Minus,
 } from 'lucide-react';
@@ -53,7 +52,7 @@ export default function ProductDetailPage({
   onSelectSize,
   onBackToProducts,
   onAddToCart,
-  onBuyNow,
+  onEnquire,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -76,10 +75,7 @@ export default function ProductDetailPage({
   };
 
   const handleAdd = () => {
-    const orderType = quantity >= 6 ? 'bulk' : 'single';
-    if (onAddToCart) {
-      onAddToCart(product, quantity, orderType);
-    }
+    onAddToCart(product, quantity);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1600);
   };
@@ -300,7 +296,7 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
-              {/* ADD TO CART & BUY NOW BUTTONS */}
+              {/* ADD TO CART & ENQUIRE BUTTONS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <motion.button
                   type="button"
@@ -317,13 +313,11 @@ export default function ProductDetailPage({
                   type="button"
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
-                  onClick={() =>
-                    onBuyNow(product.id, quantity, quantity >= 6 ? 'bulk' : 'single')
-                  }
+                  onClick={() => onEnquire(quantity)}
                   className="w-full py-4 bg-[#E50916] hover:bg-[#c80712] text-white font-heading text-xs sm:text-sm font-bold uppercase tracking-[0.16em] rounded-full shadow-[0_10px_28px_rgba(229,9,22,0.28)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Zap className="w-4 h-4" />
-                  Buy Now — {product.label}
+                  Enquire Now — {product.label}
+                  <ArrowRight className="w-4 h-4" />
                 </motion.button>
               </div>
             </div>

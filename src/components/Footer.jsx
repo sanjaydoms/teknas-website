@@ -1,18 +1,10 @@
 import React from 'react';
 import { ArrowUpRight, ArrowUp } from 'lucide-react';
 import TeknasLogo from './TeknasLogo';
-import { NAV_LINKS } from '../data/teknasData';
+import { CONTACT, NAV_LINKS } from '../data/teknasData';
+import { navLinkProps } from '../navLink';
 
-export default function Footer({ onOpenEnquiry, onNavigate }) {
-  const scrollTo = (href) => {
-    if (onNavigate) {
-      onNavigate(href);
-      return;
-    }
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
+export default function Footer({ onOpenEnquiry, onNavigate, onBackToTop }) {
   return (
     <footer
       id="contact"
@@ -38,6 +30,27 @@ export default function Footer({ onOpenEnquiry, onNavigate }) {
               TEKNAS Turpentine Oil — a versatile paint thinner and cleaning solvent designed for
               compatible oil-based painting, brush care, and equipment maintenance.
             </p>
+            {(CONTACT.phone || CONTACT.email || CONTACT.address) && (
+              <address className="not-italic text-sm text-white/85 leading-relaxed space-y-1">
+                {CONTACT.phone && (
+                  <a
+                    href={`tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`}
+                    className="block w-fit hover:text-[#E50916] transition-colors"
+                  >
+                    {CONTACT.phone}
+                  </a>
+                )}
+                {CONTACT.email && (
+                  <a
+                    href={`mailto:${CONTACT.email}`}
+                    className="block w-fit hover:text-[#E50916] transition-colors"
+                  >
+                    {CONTACT.email}
+                  </a>
+                )}
+                {CONTACT.address && <p>{CONTACT.address}</p>}
+              </address>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-10 sm:gap-12">
@@ -52,11 +65,7 @@ export default function Footer({ onOpenEnquiry, onNavigate }) {
                 ).map((link) => (
                   <a
                     key={link.href}
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(link.href);
-                    }}
+                    {...navLinkProps(link.href, onNavigate)}
                     className="font-heading text-sm text-white/85 hover:text-[#E50916] transition-colors w-fit"
                   >
                     {link.label}
@@ -75,14 +84,11 @@ export default function Footer({ onOpenEnquiry, onNavigate }) {
                   { label: 'How to Use', href: '#how-to-use' },
                   { label: 'Contact', href: '#contact' },
                   { label: 'FAQ', href: '#faq' },
+                  { label: 'Privacy Policy', href: '#privacy' },
                 ].map((link) => (
                   <a
                     key={link.href}
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(link.href);
-                    }}
+                    {...navLinkProps(link.href, onNavigate)}
                     className="font-heading text-sm text-white/85 hover:text-[#E50916] transition-colors w-fit"
                   >
                     {link.label}
@@ -111,7 +117,7 @@ export default function Footer({ onOpenEnquiry, onNavigate }) {
 
                 <button
                   type="button"
-                  onClick={() => scrollTo('#hero')}
+                  onClick={onBackToTop}
                   aria-label="Back to top"
                   className="p-3 border border-white/20 hover:border-[#E50916] text-white/80 hover:text-white rounded-sm transition-colors cursor-pointer"
                 >
