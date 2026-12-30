@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/crm/:path*", "destination": "https://crm.teknaspaints.com/", "permanent": false },
     { "source": "/checkout", "destination": "/products", "permanent": false },
     {
       "source": "/",
@@ -24,12 +25,6 @@
       "has": [{ "type": "host", "value": "(www\\.)?teknaspaints\\.com" }],
       "destination": "https://ecoturp.com/products/:path*",
       "permanent": false
-    }
-  ],
-  "headers": [
-    {
-      "source": "/crm/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
